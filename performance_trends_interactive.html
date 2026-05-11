@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Performance Trends</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/tabler-icons.min.css"/>
+<style>
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  --color-text-primary:    #111827;
+  --color-text-secondary:  #374151;
+  --color-text-tertiary:   #6B7280;
+  --color-background-primary:   #FFFFFF;
+  --color-background-secondary: #F9FAFB;
+  --color-border-secondary: #E5E7EB;
+  --color-border-tertiary:  #F3F4F6;
+  --border-radius-md: 6px;
+  --border-radius-lg: 10px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #F3F4F6;
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px 16px;
+}
+.page-shell { width: 100%; max-width: 960px; }
+
+.dash { padding: 20px; font-family: var(--font-sans); }
+.dash-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.dash-title { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.filters-btn { display: flex; align-items: center; gap: 6px; font-size: 13px; padding: 6px 14px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-secondary); cursor: pointer; }
+.period-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+.period-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 12px 14px; }
+.period-label { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+.period-inputs { display: flex; align-items: center; gap: 6px; }
+.period-inputs span { font-size: 12px; color: var(--color-text-secondary); }
+.period-inputs input { flex: 1; padding: 4px 8px; font-size: 13px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); color: var(--color-text-primary); }
+.table-wrap { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+.mt { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.mt th { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: .05em; padding: 9px 12px; text-align: left; background: var(--color-background-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+.mt th.r { text-align: right; }
+.mt td { padding: 9px 12px; font-size: 13px; color: var(--color-text-primary); border-bottom: 0.5px solid var(--color-border-tertiary); vertical-align: middle; }
+.mt td.r { text-align: right; }
+.mt tr:last-child td { border-bottom: none; }
+.mt tbody tr.metric-row { cursor: pointer; transition: background .1s; }
+.mt tbody tr.metric-row:hover td { background: var(--color-background-secondary); }
+.mt tbody tr.metric-row.active td { background: #EEEDFE; color: #3C3489; }
+
+/* Inline chart row */
+.chart-row td { padding: 0; border-bottom: 0.5px solid var(--color-border-tertiary); background: #F5F4FD; }
+.chart-row-inner { padding: 14px 16px; }
+.charts-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.charts-metric-label { font-size: 13px; font-weight: 600; color: #3C3489; }
+.charts-legend { display: flex; gap: 16px; font-size: 12px; color: var(--color-text-secondary); }
+.leg-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 4px; }
+.charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.chart-sub { font-size: 11px; color: var(--color-text-tertiary); margin-bottom: 6px; text-align: center; }
+.chart-wrap { position: relative; height: 160px; }
+.industry-badge { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 99px; }
+.ib-amber { background: #FAEEDA; color: #854F0B; }
+.ib-green { background: #EAF3DE; color: #3B6D11; }
+.chart-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+
+.badge { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 500; padding: 2px 7px; border-radius: var(--border-radius-md); }
+.bd { background: #FCEBEB; color: #A32D2D; }
+.bu { background: #EAF3DE; color: #3B6D11; }
+</style>
+</head>
+<body>
+<div class="page-shell">
+<div class="dash">
+
+<div class="dash-header">
+  <span class="dash-title">Performance trends</span>
+  <button class="filters-btn"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i> Filters</button>
+</div>
+
+<div class="period-row">
+  <div class="period-card">
+    <div class="period-label">Reference period</div>
+    <div class="period-inputs">
+      <span>Start</span><input type="text" value="23 Q1"/><span>End</span><input type="text" value="23 Q5"/>
+    </div>
+  </div>
+  <div class="period-card">
+    <div class="period-label">Comparison period</div>
+    <div class="period-inputs">
+      <span>Start</span><input type="text" value="24 Q1"/><span>End</span><input type="text" value="24 Q5"/>
+    </div>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table class="mt">
+    <thead>
+      <tr>
+        <th style="width:34%">Metric</th>
+        <th class="r" style="width:18%">Ref. value</th>
+        <th class="r" style="width:22%">Comparison value</th>
+        <th class="r" style="width:14%">Diff</th>
+      </tr>
+    </thead>
+    <tbody id="metricTable"></tbody>
+  </table>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const gridC  = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+const tickC  = isDark ? 'rgba(255,255,255,0.4)'  : 'rgba(0,0,0,0.35)';
+const benchC = isDark ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.18)';
+
+function rnd(min,max,dec=0){const v=Math.random()*(max-min)+min;return dec===0?Math.round(v):parseFloat(v.toFixed(dec));}
+function series(base,vol,n=5,dec=0){return Array.from({length:n},(_,i)=>rnd(base-vol+(i*vol*0.1),base+vol,dec));}
+function avg(arr){return arr.reduce((a,b)=>a+b,0)/arr.length;}
+function fmt(v,unit){
+  if(unit==='%') return v.toFixed(1)+'%';
+  if(unit==='t'||unit==='h') return Math.round(v).toLocaleString();
+  return v.toFixed(2);
+}
+
+// positiveDir: 'down' = lower is better, 'up' = higher is better, 'neutral' = context-dependent
+const metrics = [
+  {key:'fuel_soe',   label:'Fuel consumption',        sub:'SOE',             unit:'t',    refBase:5175, cmpBase:4513, vol:200,  indPct:[21.6,30], positiveDir:'down'},
+  {key:'total_e',    label:'Total energy',             sub:'',                unit:'t',    refBase:8200, cmpBase:7800, vol:300,  indPct:[15,22],   positiveDir:'down'},
+  {key:'sog',        label:'SOG',                      sub:'Speed over ground',unit:'dec2',refBase:12.4, cmpBase:11.9, vol:0.8,  indPct:[5,8],     positiveDir:'up'},
+  {key:'tec',        label:'Total energy consumption', sub:'',                unit:'t',    refBase:9500, cmpBase:8900, vol:350,  indPct:[18,25],   positiveDir:'down'},
+  {key:'ghg_day',    label:'GHG/day',                  sub:'',                unit:'dec2', refBase:42.3, cmpBase:38.1, vol:3,    indPct:[10,14],   positiveDir:'down'},
+  {key:'ghg_nm',     label:'GHG/Nm',                   sub:'',                unit:'dec2', refBase:6.8,  cmpBase:5.9,  vol:0.5,  indPct:[12,19],   positiveDir:'down'},
+  {key:'fuel_sea',   label:'Avg fuel at sea',           sub:'Per voyage',      unit:'t',    refBase:320,  cmpBase:285,  vol:25,   indPct:[8,13],    positiveDir:'down'},
+  {key:'fuel_port',  label:'Avg fuel in port',          sub:'Per voyage',      unit:'t',    refBase:45,   cmpBase:38,   vol:5,    indPct:[6,10],    positiveDir:'down'},
+  {key:'energy_voy', label:'Avg energy',                sub:'Per voyage',      unit:'t',    refBase:780,  cmpBase:710,  vol:40,   indPct:[14,20],   positiveDir:'down'},
+  {key:'cii',        label:'CII',                       sub:'',                unit:'dec2', refBase:4.2,  cmpBase:3.7,  vol:0.3,  indPct:[9,15],    positiveDir:'down'},
+  {key:'time_sea',   label:'Time at sea',               sub:'',                unit:'h',    refBase:3200, cmpBase:3050, vol:150,  indPct:[3,7],     positiveDir:'up'},
+  {key:'time_port',  label:'Time in port',              sub:'',                unit:'h',    refBase:820,  cmpBase:750,  vol:60,   indPct:[4,8],     positiveDir:'down'},
+];
+
+const refLabels = ['23Q1','23Q2','23Q3','23Q4','23Q5'];
+const cmpLabels = ['24Q1','24Q2','24Q3','24Q4','24Q5'];
+
+const generated = {};
+metrics.forEach(m => {
+  const dec = m.unit==='dec2' ? 2 : 0;
+  const refSeries = series(m.refBase, m.vol, 5, dec);
+  const cmpSeries = series(m.cmpBase, m.vol, 5, dec);
+  const refBench  = refSeries.map(v => parseFloat((v*(1-m.indPct[0]/100)).toFixed(dec)));
+  const cmpBench  = cmpSeries.map(v => parseFloat((v*(1-m.indPct[1]/100)).toFixed(dec)));
+  const refAvg = avg(refSeries), cmpAvg = avg(cmpSeries);
+  generated[m.key] = {refSeries,cmpSeries,refBench,cmpBench,refAvg,cmpAvg,
+    diff:(cmpAvg-refAvg)/refAvg*100, indPct:m.indPct, unit:m.unit};
+});
+
+const tbody = document.getElementById('metricTable');
+let refChart, cmpChart;
+let activeKey = null;
+
+metrics.forEach((m, i) => {
+  const g = generated[m.key];
+  const diffPct = g.diff.toFixed(1);
+  const diffUp = g.diff >= 0;
+  const isGood = m.positiveDir === 'neutral' ? null
+               : m.positiveDir === 'up' ? diffUp : !diffUp;
+  const badgeCls = isGood === null ? 'bn' : isGood ? 'bu' : 'bd';
+  const icon = diffUp ? 'ti-trending-up' : 'ti-trending-down';
+  const tr = document.createElement('tr');
+  tr.className = 'metric-row';
+  tr.dataset.key = m.key;
+  tr.innerHTML = `
+    <td><div style="font-weight:500;font-size:13px">${m.label}</div>${m.sub?`<div style="font-size:11px;color:var(--color-text-tertiary);margin-top:1px">${m.sub}</div>`:''}</td>
+    <td class="r" style="font-size:14px;font-weight:500">${fmt(g.refAvg,m.unit)}</td>
+    <td class="r" style="font-size:14px;font-weight:500">${fmt(g.cmpAvg,m.unit)}</td>
+    <td class="r"><span class="badge ${badgeCls}"><i class="ti ${icon}" aria-hidden="true"></i>${diffUp?'+':''}${diffPct}%</span></td>
+  `;
+  tr.addEventListener('click', () => selectRow(m.key, m.label+(m.sub?' ('+m.sub+')':'')));
+  tbody.appendChild(tr);
+});
+
+function removeChartRow() {
+  const existing = tbody.querySelector('.chart-row');
+  if (existing) existing.remove();
+  if (refChart) { refChart.destroy(); refChart = null; }
+  if (cmpChart) { cmpChart.destroy(); cmpChart = null; }
+}
+
+function selectRow(key, label) {
+  // Clicking the active row again collapses it
+  if (activeKey === key) {
+    removeChartRow();
+    tbody.querySelector(`tr[data-key="${key}"]`).classList.remove('active');
+    activeKey = null;
+    return;
+  }
+
+  removeChartRow();
+  document.querySelectorAll('.metric-row').forEach(r => r.classList.remove('active'));
+
+  const anchorRow = tbody.querySelector(`tr[data-key="${key}"]`);
+  anchorRow.classList.add('active');
+  activeKey = key;
+
+  const g = generated[key];
+  const m = metrics.find(x => x.key === key);
+
+  // Build the expanded chart row
+  const chartTr = document.createElement('tr');
+  chartTr.className = 'chart-row';
+  chartTr.innerHTML = `
+    <td colspan="4">
+      <div class="chart-row-inner">
+        <div class="charts-header">
+          <span class="charts-metric-label">${label}</span>
+          <div class="charts-legend">
+            <span><span class="leg-dot" style="background:#534AB7"></span>Actual</span>
+            <span><span class="leg-dot" style="background:#b4b2a9"></span>Industry benchmark</span>
+          </div>
+        </div>
+        <div class="charts-grid">
+          <div>
+            <div class="chart-top">
+              <span class="chart-sub">Reference period (23Q1–23Q5)</span>
+              <span class="industry-badge ib-amber" id="refBadge">+${m.indPct[0]}% vs industry</span>
+            </div>
+            <div class="chart-wrap"><canvas id="refChart"></canvas></div>
+          </div>
+          <div>
+            <div class="chart-top">
+              <span class="chart-sub">Comparison period (24Q1–24Q5)</span>
+              <span class="industry-badge ib-green" id="cmpBadge">+${m.indPct[1]}% vs industry</span>
+            </div>
+            <div class="chart-wrap"><canvas id="cmpChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </td>
+  `;
+  anchorRow.insertAdjacentElement('afterend', chartTr);
+
+  const allVals = [...g.refSeries,...g.cmpSeries,...g.refBench,...g.cmpBench];
+  const yMin = parseFloat((Math.min(...allVals)*0.92).toFixed(2));
+  const yMax = parseFloat((Math.max(...allVals)*1.05).toFixed(2));
+  const sharedScales = {
+    x: {grid:{color:gridC}, ticks:{color:tickC,font:{size:11},autoSkip:false}},
+    y: {min:yMin, max:yMax, grid:{color:gridC}, ticks:{color:tickC,font:{size:11}}}
+  };
+  const baseOpts = {responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}, tooltip:{mode:'index',intersect:false}},
+    scales: sharedScales};
+
+  refChart = new Chart(document.getElementById('refChart'), {type:'line', data:{
+    labels: refLabels,
+    datasets:[
+      {label:'Actual', data:g.refSeries, borderColor:'#534AB7', backgroundColor:'transparent', tension:.4, borderWidth:2, pointBackgroundColor:'#7F77DD', pointBorderColor:'#7F77DD', pointRadius:4},
+      {label:'Industry benchmark', data:g.refBench, borderColor:benchC, backgroundColor:'transparent', borderDash:[4,4], borderWidth:1.5, pointRadius:3, pointBackgroundColor:benchC, pointBorderColor:benchC}
+    ]
+  }, options: JSON.parse(JSON.stringify(baseOpts))});
+
+  cmpChart = new Chart(document.getElementById('cmpChart'), {type:'line', data:{
+    labels: cmpLabels,
+    datasets:[
+      {label:'Actual', data:g.cmpSeries, borderColor:'#0F6E56', backgroundColor:'transparent', tension:.4, borderWidth:2, pointBackgroundColor:'#1D9E75', pointBorderColor:'#1D9E75', pointRadius:4},
+      {label:'Industry benchmark', data:g.cmpBench, borderColor:benchC, backgroundColor:'transparent', borderDash:[4,4], borderWidth:1.5, pointRadius:3, pointBackgroundColor:benchC, pointBorderColor:benchC}
+    ]
+  }, options: JSON.parse(JSON.stringify(baseOpts))});
+}
+
+// Open first row by default
+selectRow('fuel_soe', 'Fuel consumption (SOE)');
+</script>
+
+</div>
+</body>
+</html>
